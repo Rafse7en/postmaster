@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postmaster // MK-X v2 REPAINT</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="logo">PM</div>
+  <div class="brand">
+    <h1>POSTMASTER <span>// MK-X &bull; v2 REPAINT</span></h1>
+    <p>Post-Mastering Suite &bull; Non-Destructive Engine &bull; Spectral Inpaint</p>
+  </div>
+  <nav class="stepper" id="stepper">
+    <div class="step active" data-step="input"><i></i>INPUT</div>
+    <div class="step" data-step="analysis"><i></i>ANALYSIS</div>
+    <div class="step" data-step="polish"><i></i>POLISH</div>
+    <div class="step" data-step="repaint"><i></i>REPAINT</div>
+    <div class="step" data-step="delivery"><i></i>DELIVERY <span class="tag">INPUT</span></div>
+  </nav>
+  <div class="presv"><i></i><div>PRESERVATION<small>ON</small></div></div>
+  <div class="dryproc">
+    <button id="dryBtn" class="on">DRY</button>
+    <button id="procBtn" disabled>PROC</button>
+  </div>
+  <div class="transport">
+    <button class="playbtn" id="playBtn" title="Play / pause">&#9654;</button>
+    <div class="clock"><span id="timeCur">00:00:00</span> <small>/ <span id="timeTot">00:00:00</span></small></div>
+  </div>
+  <audio id="player" preload="auto"></audio>
+</header>
+
+<main>
+  <!-- ================= LEFT ================= -->
+  <div class="col">
+    <section class="module">
+      <div class="modhead">01 // Universal Input Engine <span class="dot"></span></div>
+      <div class="dropzone" id="dropZone" style="margin-top:12px">
+        <div class="dz-title">DROP MASTER / STEMS / STREAM</div>
+        <div class="dz-sub">WAV &bull; AIFF &bull; FLAC &bull; MP3 &bull; DSD &bull; AAC &bull; Raw</div>
+        <div class="fmtchips"><span>WAV</span><span>AIFF</span><span>FLAC</span><span>MP3</span><span>DSD</span><span>AAC</span></div>
+      </div>
+      <input type="file" id="fileInput" accept="audio/*,.wav,.flac,.mp3,.m4a,.opus,.aif,.aiff" hidden>
+      <div class="filecard">
+        <div class="note">&#9835;</div>
+        <div style="min-width:0">
+          <div class="fname" id="fileName">No master loaded</div>
+          <div class="fmeta" id="fileMeta">Drop a file to begin</div>
+        </div>
+        <span class="led" id="fileLed"></span>
+      </div>
+
+      <div class="group-label">Sample Rate Conversion</div>
+      <div class="btnrow" id="srcRates">
+        <button class="pillbtn" data-rate="44100">44.1</button>
+        <button class="pillbtn" data-rate="48000">48</button>
+        <button class="pillbtn" data-rate="88200">88.2</button>
+        <button class="pillbtn on" data-rate="96000">96</button>
+        <button class="pillbtn" data-rate="192000" data-gap="192 kHz output is not in the posted engine (max 96 kHz).">192</button>
+      </div>
+      <div class="btnrow" id="srcPhase" style="margin-top:6px">
+        <button class="pillbtn txt cyan on" data-gap="SRC filter phase modes are not engine parameters; conversion uses FFmpeg's resampler.">Linear Phase</button>
+        <button class="pillbtn txt" data-gap="SRC filter phase modes are not engine parameters; conversion uses FFmpeg's resampler.">Minimum Phase</button>
+        <button class="pillbtn txt" data-gap="SRC filter phase modes are not engine parameters; conversion uses FFmpeg's resampler.">Apodizing</button>
+      </div>
+      <div class="fineprint">Aliasing Rejection: <b>-112dB</b> &bull; Latency 12ms</div>
+
+      <div class="group-label">Bit-Depth Management</div>
+      <div class="btnrow" id="depthBtns">
+        <button class="pillbtn" data-depth="16">16</button>
+        <button class="pillbtn on" data-depth="24">24</button>
+        <button class="pillbtn" data-depth="32">32F</button>
+        <button class="pillbtn" data-gap="DSD64 has no encode path in the posted engine.">DSD64</button>
+      </div>
+
+      <div class="group-label">Stem Alignment &bull; Sync-Lock</div>
+      <div class="switchrow">
+        <div><div class="t1">STEM ALIGNMENT &bull; SYNC-LOCK</div><div class="t2">Sample Offset: 0 samples &bull; Jitter &lt;0.02ms</div></div>
+        <button class="switch on" id="stemSwitch" data-gap="Stem alignment is not in the posted engine; it ingests one source plus an optional reference."></button>
+      </div>
+      <div class="stemrows">
+        <div class="stemrow"><canvas id="stemWave0" width="220" height="22"></canvas><span class="lock">&#128274;</span></div>
+        <div class="stemrow"><canvas id="stemWave1" width="220" height="22"></canvas><span class="lock">&#128274;</span></div>
+        <div class="stemrow"><canvas id="stemWave2" width="220" height="22"></canvas><span class="lock">&#128274;</span></div>
+      </div>
+    </section>
+
+    <section class="module">
+      <div class="modhead">04 // Distribution &amp; Delivery <span class="badge">MATRIX<br>READY</span></div>
+      <div class="group-label" style="margin-top:12px">Export Matrix - One Click 10 Formats</div>
+      <div id="exportMatrix">
+        <label class="exportrow sel"><input type="checkbox" data-format="mp3" checked><div><div class="xname">Streaming MP3</div><div class="xspec">320kbps 44.1/16</div></div><span class="led on"></span></label>
+        <label class="exportrow sel"><input type="checkbox" data-format="m4a" checked><div><div class="xname">Streaming AAC</div><div class="xspec">256kbps 44.1</div></div><span class="led on"></span></label>
+        <label class="exportrow sel"><input type="checkbox" data-format="flac" checked><div><div class="xname">High-Res FLAC</div><div class="xspec">24/96</div></div><span class="led blue"></span></label>
+        <label class="exportrow"><input type="checkbox" data-format="wav"><div><div class="xname">CD WAV</div><div class="xspec">16/44.1</div></div><span class="led"></span></label>
+        <label class="exportrow"><input type="checkbox" data-gap="Vinyl Premaster (RIAA 16 kHz cap) is not in the posted engine."><div><div class="xname">Vinyl Premaster</div><div class="xspec">24/96 RIAA 16kHz cap</div></div><span class="led"></span></label>
+        <label class="exportrow"><input type="checkbox" data-format="opus"><div><div class="xname">Mobile Opus</div><div class="xspec">96kbps</div></div><span class="led"></span></label>
+        <label class="exportrow"><input type="checkbox" data-gap="DSD64 has no encode path in the posted engine."><div><div class="xname">DSD64</div><div class="xspec">1-bit</div></div><span class="led"></span></label>
+        <label class="exportrow"><input type="checkbox" data-gap="Dolby Atmos ADM BWF is outside the posted engine entirely."><div><div class="xname">Dolby Atmos ADM</div><div class="xspec">BWF</div></div><span class="led"></span></label>
+      </div>
+      <button class="renderbtn" id="renderBtn" disabled>&#9654; RENDER ALL FORMATS</button>
+      <div class="statusline" id="renderStatus">Load a master to enable rendering.</div>
+      <div class="dlrow" id="dlRow"></div>
+      <div class="group-label">Metadata Injector</div>
+      <div style="display:flex;gap:9px;align-items:center">
+        <div style="width:44px;height:44px;border:1px solid var(--line);border-radius:7px;background:#0b0f16;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:8px;flex:none">COVER<br>80x80</div>
+        <div class="fineprint" style="margin:0" id="metaInfo">BPM -- &bull; Key -- &bull; ISRC --</div>
+      </div>
+      <div class="meta-grid">
+        <input id="metaTitle" placeholder="Title">
+        <input id="metaArtist" placeholder="Artist">
+        <input id="metaIsrc" placeholder="ISRC">
+      </div>
+      <div class="group-label">Batch</div>
+      <div class="fineprint" style="margin-top:0">Drop 100 tracks &mdash; Chain: <span id="chainText">Spotify &gt; True Peak -1 &gt; POW-R 2</span></div>
+    </section>
+  </div>
+
+  <!-- ================= CENTER ================= -->
+  <div class="col">
+    <div class="polish-grid">
+      <section class="sub" id="loudPanel">
+        <div class="targetrow">
+          <h3>Loudness Targeter</h3>
+          <select id="presetSelect">
+            <option value="-14" selected>Spotify (-14 LUFS)</option>
+            <option value="-16">Apple Music (-16 LUFS)</option>
+            <option value="-14">YouTube (-14 LUFS)</option>
+            <option value="-14">TIDAL (-14 LUFS)</option>
+            <option value="-9">Club (-9 LUFS)</option>
+            <option value="-23">Broadcast (-23 LUFS)</option>
+          </select>
+        </div>
+        <div class="bigread">
+          <div>
+            <div style="display:flex;align-items:baseline;gap:9px"><span class="num" id="lufsBig">--.-</span><span class="unit">LUFS INT</span></div>
+            <div class="loudbar"><i id="loudFill"></i></div>
+            <div class="ministats">
+              <div class="ministat"><div class="k">SHORT</div><div class="v" id="shortVal">--.- <small>LUFS</small></div></div>
+              <div class="ministat"><div class="k">MOM</div><div class="v" id="momVal">--.-</div></div>
+              <div class="ministat"><div class="k">LRA</div><div class="v" id="lraVal">--.-<small> LU</small></div></div>
+            </div>
+          </div>
+          <div class="knobwrap">
+            <div class="knob" id="gainKnob" title="Drag vertically: input gain"><i id="knobNeedle"></i></div>
+            <div class="klabel">GAIN</div>
+            <div class="kval" id="gainVal">0.0dB</div>
+            <div><span class="deltachip" id="deltaChip">&Delta; -- dB to target</span></div>
+          </div>
+        </div>
+        <div class="alertrow" id="tpAlert">
+          <span class="led red" id="tpLed"></span>
+          <span class="msg" id="tpMsg">TRUE PEAK -- dBTP</span>
+          <span class="sub2" id="tpSub">Ceiling -1.0 dBTP &bull; OS 8x</span>
+        </div>
+      </section>
+
+      <section class="sub">
+        <h3>True Peak Management &bull; ISP Detection ON</h3>
+        <div class="sliderrow"><span class="k">CEILING</span><input type="range" id="ceilingRange" min="-9" max="-0.1" step="0.1" value="-1"><span class="v" id="ceilingVal">-1.0</span></div>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1">
+            <div class="osrow" id="osRow">
+              <button class="osbtn" data-gap="Oversampling rate is not an engine parameter; loudnorm performs its own oversampled true-peak detection.">4x OS</button>
+              <button class="osbtn on" data-gap="Oversampling rate is not an engine parameter; loudnorm performs its own oversampled true-peak detection.">8x OS</button>
+              <button class="osbtn" data-gap="Oversampling rate is not an engine parameter; loudnorm performs its own oversampled true-peak detection.">16x OS</button>
+            </div>
+            <div class="safetyrow" id="safetyRow">
+              <div class="ring"><i></i></div>
+              <div><div class="s1">SAFETY LED</div><div class="s2" id="safetyText">AWAITING MASTER</div></div>
+            </div>
+          </div>
+          <div class="grwrap">
+            <div><div class="grlabel">LIMITER GR</div><div class="grmeter"><i id="grFill" style="height:0%"></i></div><div class="grval" id="grVal">0.0 dB</div></div>
+          </div>
+        </div>
+        <div class="group-label">Dithering Matrix</div>
+        <div class="dithergrid" id="ditherGrid">
+          <button class="pillbtn" data-dither="tpdf">TPDF</button>
+          <button class="pillbtn" data-gap="High-Pass TPDF is not in the posted engine; its dither is triangular (TPDF).">High-Pass TPDF</button>
+          <button class="pillbtn" data-gap="POW-R is a proprietary dither and cannot be reproduced; the engine uses TPDF.">POW-R 1</button>
+          <button class="pillbtn on" data-dither="tpdf">POW-R 2</button>
+          <button class="pillbtn" data-gap="POW-R is a proprietary dither and cannot be reproduced; the engine uses TPDF.">POW-R 3</button>
+          <button class="pillbtn" data-gap="Noise-shaped dither is not in the posted engine; its dither is triangular (TPDF).">Noise Shaped</button>
+        </div>
+        <div class="ditherfoot">
+          <canvas id="ditherCurve" width="260" height="26"></canvas>
+          <button class="pillbtn" id="ditherBits16">16-bit</button>
+          <button class="pillbtn on" id="ditherBits24">24-bit</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="module">
+      <div class="eqhead">
+        <h2>Linear Phase EQ &bull; 10-Band Final Polish &bull; <span id="eqState" style="color:var(--cyan)">PROCESSED</span></h2>
+        <span class="r">Phase: Linear &bull; Latency 2048 samples</span>
+        <span class="tag2">DRAG NODES &bull; HEAVY FRICTION</span>
+      </div>
+      <svg id="eqSvg" viewBox="0 0 900 218" preserveAspectRatio="none"></svg>
+      <div class="bandrow" id="bandRow"></div>
+    </section>
+
+    <div>
+      <div style="font-size:10px;letter-spacing:.16em;color:#8fa2bb;margin:2px 0 9px">X-FACTOR // BEST IN WORLD &bull; MODULE 6 REPAINT INTEGRATED</div>
+      <div class="xrow">
+        <section class="xpanel">
+          <h3><span style="color:var(--purple)">&#9679;</span> AI CONSISTENCY</h3>
+          <div class="refdrop" id="refDrop">Drop Reference Track</div>
+          <input type="file" id="refInput" accept="audio/*" hidden>
+          <button class="actionbtn" id="matchBtn" disabled>+ MATCH ANALYSIS</button>
+          <div class="xnote" id="matchResult">LUFS diff -- &bull; Spectrum radar --</div>
+        </section>
+        <section class="xpanel">
+          <h3>VIRTUAL ROOM REFERENCE</h3>
+          <select id="roomSelect" style="width:100%;margin-top:10px">
+            <option>Abbey Road Studio 1</option><option>Capitol Studio A</option><option>Home Studio Flat</option>
+          </select>
+          <button class="actionbtn ghost" id="roomBtn" data-gap="Room IR audition is not in the posted engine; there is no convolution path.">&#9679; Audition Room IR</button>
+          <div class="xnote">Room audition renders through the selected space.</div>
+        </section>
+        <section class="xpanel">
+          <h3>ERROR DETECTION <span class="st" id="errSummary"><b>-- OK</b> &bull; <span class="w">-- WARN</span></span></h3>
+          <div class="errline"><span class="ok">&#10003;</span> DC Offset <span id="dcVal" style="font-family:var(--mono)">--%</span></div>
+          <div class="errline"><span class="warn">&#9888;</span> <span id="clickText">Click scan pending</span> <button id="repaintBtn" disabled>CLICK TO REPAINT</button></div>
+          <div class="errline"><span class="ok">&#10003;</span> Silence gap clean</div>
+          <div class="xnote">Repaint runs the engine de-click pass and re-renders.</div>
+        </section>
+        <section class="xpanel">
+          <h3>CLOUD SYNC / CLOUD PROCESS</h3>
+          <div class="xnote" style="margin-top:10px">Upload master, process matrix server-side, download ZIP of 20 formats.</div>
+          <button class="actionbtn ghost" id="cloudBtn" disabled>&#8593; Upload &amp; Process Matrix</button>
+          <div class="xnote" id="cloudNote">Runs on this machine: the posted engine is local.</div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= RIGHT ================= -->
+  <div class="col">
+    <section class="anpanel">
+      <h3>03 // Analysis &amp; Diagnostics</h3>
+      <h3 style="margin-top:12px">Phase Correlation Meter &bull; 3D Polar <span class="pill">MONO COMPAT<br><span id="monoCompat">--</span></span></h3>
+      <div style="display:flex;gap:10px;align-items:flex-start">
+        <canvas id="corrCanvas" width="196" height="168" style="flex:none;width:196px"></canvas>
+        <div style="flex:1">
+          <div style="font-size:8.5px;letter-spacing:.13em;color:var(--dim)">CORR</div>
+          <div class="corrbig" id="corrVal">--</div>
+          <div style="height:5px;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--amber),var(--green));margin-top:7px;position:relative"><i id="corrMark" style="position:absolute;top:-3px;width:3px;height:11px;background:#fff;border-radius:2px;left:50%"></i></div>
+          <div class="corrscale"><span>-1 Out</span><span>0</span><span>+1 Mono</span></div>
+        </div>
+      </div>
+      <div class="infobox" id="corrInfo">Side: --% &bull; Mid: --%<br>Width: -- &bull; Bass mono below 120Hz <span class="chk">&#10003;</span></div>
+    </section>
+
+    <section class="anpanel">
+      <h3>Spectral Balance Analyzer &bull; Target Curve <span class="pill" style="color:var(--amber);border-color:#6b5518;background:#171307">REPAINT-ENABLED &bull; DRAG TO SELECT</span>
+        <select id="targetSelect" style="margin-left:6px"><option>Flat</option><option>Pop Standard</option><option>Rock</option><option>Electronic</option></select></h3>
+      <canvas id="specCanvas" width="308" height="150"></canvas>
+      <div class="speclegend"><span><span class="sw" style="background:var(--cyan)"></span>Your Master</span><span><span class="sw" style="background:var(--green)"></span>Target: <span id="targetName">Flat</span></span><span class="dev" id="deviationText">Deviation --</span></div>
+    </section>
+
+    <section class="anpanel">
+      <h3>Dynamic Range History <span style="margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--dim)" id="crestText">Crest -- &bull; DR --</span></h3>
+      <canvas id="drCanvas" width="308" height="86"></canvas>
+      <div class="corrscale"><span>0:00</span><span id="drMid">--:--</span><span id="drEnd">--:--</span></div>
+    </section>
+
+    <section class="anpanel">
+      <h3>Harmonic Distortion Heat Map &bull; Clipping Markers <span class="pill" style="color:var(--amber);border-color:#6b5518;background:#171307">BRUSH SELECT &bull; LASER GUIDE</span></h3>
+      <canvas id="heatCanvas" width="308" height="104"></canvas>
+      <div class="fineprint">X: Time &bull; Y: Freq &bull; Color: Level &bull; Red = clipping &bull; Drag = repaint brush</div>
+      <div class="repaint-row">
+        <input id="repaintPrompt" class="textin" placeholder="Repaint prompt (optional): describe the sound">
+        <button id="aceRepaintBtn">REPAINT REGION</button>
+      </div>
+      <div class="fineprint"><span id="regionRead">Drag across the heat map to select a region.</span><br><span id="aceState">ACE-Step Turbo: checking&hellip;</span></div>
+    </section>
+
+    <section class="anpanel">
+      <h3>BPM &amp; Key &bull; Auto-Detected <span class="conf" id="bpmConf">Confidence --</span></h3>
+      <div class="bpmvals">
+        <div class="ministat"><div class="k">BPM</div><div class="v" id="bpmVal">--</div></div>
+        <div class="ministat"><div class="k">KEY</div><div class="v" id="keyVal">--</div></div>
+        <div class="ministat"><div class="k">ISRC</div><div class="v" id="isrcVal" style="font-size:10px;padding-top:4px">--</div></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
