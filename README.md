@@ -1,73 +1,41 @@
-# Postmaster MK-X "REPAINT" — the prototype UI, made functional
+# Postmaster
 
-The MK-X screen (PM POSTMASTER // MK-X • v2 REPAINT) recreated control for
-control in clean code and wired to the real Postmaster engine. The visuals
-are the prototype's; the numbers are measured, not simulated.
+**Local audio mastering with measured results, not guesses.** Drop a track in, set your target, render. Every number Postmaster shows you is measured from the actual audio, before and after. Free, private, runs entirely on your machine. Built by CyberSage Technologies.
+
+## Why Postmaster
+
+Most mastering tools show you meters and ask you to trust them. Postmaster measures: integrated loudness (LUFS), true peak, and loudness range on ingest, then measures every export again and prints the result on the download itself. If a master misses the ceiling you set, the safety LED says VIOLATION in red. No simulated numbers anywhere.
+
+## What it does
+
+- **Measured ingest.** LUFS, true peak, and LRA from your file, driving the loudness module, delta-to-target readout, and safety ceiling.
+- **Real analysis.** Momentary and short-term K-weighted loudness, phase correlation with a live polar plot, mid/side energy, 48-band spectrum, dynamic-range history, DC offset, click scan, and a spectrogram heat map, all computed from the decoded audio in your browser.
+- **10-band EQ** with draggable nodes, gain, platform presets (Spotify and friends), ceiling, sample rate, and bit depth, all feeding the render.
+- **Delivery matrix.** WAV, FLAC, MP3, M4A, and Opus exports, each measured after render, plus a `report.json` and a delivery ZIP.
+- **Reference matching.** Drop a reference track and MATCH ANALYSIS prints the real measurement differences between yours and theirs.
+- **De-click repaint.** CLICK TO REPAINT runs the engine de-click pass and re-renders.
+- **Spectral repaint.** Drag across the spectrogram to select a damaged region, optionally type a prompt, and a locally running ACE-Step v1.5 Turbo service regenerates that span in the style of the track. The result returns as a new take, measured like any other master. Your original is never modified. Setup: [ACE-STEP-SETUP.md](ACE-STEP-SETUP.md).
+- **A/B audition.** PROC plays the rendered preview, DRY the untouched original.
+
+Under the hood: dependency-free Python standard library server bound to 127.0.0.1 with a per-launch write token, FFmpeg pipeline with two-pass EBU R128 loudnorm, de-click, FFT denoise, high-pass, mid-side width, compression, and TPDF dither.
 
 ## Run it
 
-- Windows: double-click `Launch Postmaster.cmd`
-- Anywhere: `python3 server.py` (opens http://127.0.0.1:8776)
+- **Windows:** double-click `Launch Postmaster.cmd`
+- **Anywhere:** `python3 server.py`, then open http://127.0.0.1:8776
 
-The server is the posted Postmaster Local Edition 1.0 engine, unchanged:
-dependency-free Python stdlib, bound to 127.0.0.1, per-launch write token,
-FFmpeg pipeline underneath (loudnorm two-pass EBU R128, 10-band EQ, de-click,
-FFT denoise, high-pass, mid-side width, compressor, TPDF dither, WAV / FLAC /
-MP3 / M4A / Opus exports, per-export measured LUFS and true peak, report.json
-and a delivery ZIP). `tests.py` is the engine's own suite: 7 of 7 pass.
+Requires Python 3 and FFmpeg on your PATH. Nothing leaves your machine.
 
-## What is wired and real
+## Honest limits
 
-- Drop or pick a master: the engine ingests it and measures LUFS, true peak
-  and LRA. Those numbers drive the loudness module, the delta-to-target chip
-  and the safety LED (red VIOLATION when the measured peak exceeds the
-  ceiling you set).
-- Browser-side analysis from the decoded audio: momentary and short-term
-  K-weighted loudness, phase correlation with a live polar plot, side/mid
-  energy, a 48-band spectrum, a dynamic-range history curve, DC offset, an
-  isolated-impulse click scan, and a spectrogram in the heat-map panel.
-- The 10-band EQ (drag the nodes or the sliders), gain knob, platform
-  presets, ceiling, sample rate, bit depth and the export matrix all feed
-  the render. RENDER runs the engine and reports the measured master; every
-  download chip carries its own measured LUFS. PROC auditions the rendered
-  preview, DRY the untouched original.
-- Reference track: drop one and MATCH ANALYSIS prints the real measurement
-  differences. CLICK TO REPAINT runs the engine de-click pass and re-renders.
-- Spectral repaint, for real: drag across the heat map to select a region,
-  optionally type a prompt, and REPAINT REGION sends that span to a locally
-  running ACE-Step v1.5 Turbo service (see ACE-STEP-SETUP.md). ACE-Step
-  regenerates the region in the style of the track and the result returns
-  as a new take, measured like any other master. The original take is never
-  modified. The heat map panel shows whether the ACE-Step service is online
-  before you try, and says so plainly when it is not.
+The interface recreates a prototype control surface, and a few prototype labels describe things this engine does not do. Postmaster says so in the UI instead of faking them: DSD64, POW-R dither family (the button runs TPDF), Dolby Atmos ADM, 192 kHz conversion, SRC phase modes, stem sync-lock, virtual-room IR audition, BPM and key detection. The EQ is minimum-phase IIR under a "Linear Phase EQ" title. Full control-by-control accounting: [CONTROL-MAP.md](CONTROL-MAP.md).
 
-## What is not wired, on purpose
+## Verification
 
-The prototype advertises a few things this engine does not do, and the UI
-says so instead of faking them (clicking one explains itself in the status
-line): DSD64, the POW-R dither family (the POW-R 2 button runs the engine's
-TPDF dither), Dolby Atmos ADM, 192 kHz conversion, SRC phase modes, stem
-sync-lock, virtual-room IR audition, and BPM and key detection. The EQ is
-the engine's minimum-phase IIR under the prototype's "Linear Phase EQ"
-title, and the heat map shows a true spectrogram rather than a THD
-measurement. CONTROL-MAP.md is the full control-by-control accounting.
+Engine test suite: 7 of 7 pass (`tests.py`). ACE-Step client: 8 unit tests (`test_ace_client.py`), full repaint flow verified against a test double implementing the documented ACE-Step API. Reference render measured at -14.0 LUFS, -3.2 dBTP true peak at the Spotify preset, exports each measured on target.
 
-## Verification (2026-11-25, on this machine)
+## License
 
-Test master 1CURSEDCASSETTE.mp3 (206.8 s): ingested and measured at
--9.40 LUFS, +0.38 dBTP, LRA 3.9, matching an independent FFmpeg measurement.
-Rendered through the page at the Spotify preset: master -14.0 LUFS,
-true peak -3.2 dBTP, MP3 / M4A / FLAC exports each measured at the target,
-delivery ZIP and report.json produced, PROC preview live.
+MIT. See [LICENSE](LICENSE).
 
-Repaint integration: the ACE-Step client passes 8 unit tests (region
-validation, result parsing, multipart shape). The full flow was verified
-against a test double implementing the documented ACE-Step API
-(fake_ace_server.py, a test harness, not part of the product): Postmaster
-sent the documented repaint request (region, explicit mask, turbo model,
-32-bit float WAV), the returned audio was ingested and measured as a new
-take, an in-page drag selected 62.0s to 93.1s and the service received
-exactly that region, and with the service down the UI reports it offline
-with plain instructions. The model inference itself runs on a GPU machine;
-this workstation has no GPU, so the first live-model repaint happens on
-the machine ACE-Step is installed on (ACE-STEP-SETUP.md).
+Built by CyberSage Technologies. https://cybersalazar.com
