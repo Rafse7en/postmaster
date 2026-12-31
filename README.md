@@ -1,6 +1,27 @@
+<div align="center">
+
 # Postmaster
 
-**Local audio mastering with measured results, not guesses.** Drop a track in, set your target, render. Every number Postmaster shows you is measured from the actual audio, before and after. Free, private, runs entirely on your machine. Built by CyberSage Technologies.
+**Local audio mastering with measured results, not guesses.**
+
+Drop a track in, set your target, render. Every number Postmaster shows you is measured from the actual audio, before and after. Free, private, runs entirely on your machine.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/Rafse7en/postmaster)](https://github.com/Rafse7en/postmaster/releases)
+[![tests](https://github.com/Rafse7en/postmaster/actions/workflows/tests.yml/badge.svg)](https://github.com/Rafse7en/postmaster/actions/workflows/tests.yml)
+
+**[Download v1.0.0](https://github.com/Rafse7en/postmaster/releases/tag/v1.0.0)** · [cybersalazar.com](https://cybersalazar.com)
+
+Built by CyberSage Technologies.
+
+</div>
+
+## Run it
+
+- **Windows:** double-click `Launch Postmaster.cmd`
+- **Anywhere:** `python3 server.py`, then open http://127.0.0.1:8776
+
+Requires Python 3 and FFmpeg on your PATH. Nothing leaves your machine.
 
 ## Why Postmaster
 
@@ -18,13 +39,6 @@ Most mastering tools show you meters and ask you to trust them. Postmaster measu
 - **A/B audition.** PROC plays the rendered preview, DRY the untouched original.
 
 Under the hood: dependency-free Python standard library server bound to 127.0.0.1 with a per-launch write token, FFmpeg pipeline with two-pass EBU R128 loudnorm, de-click, FFT denoise, high-pass, mid-side width, compression, and TPDF dither.
-
-## Run it
-
-- **Windows:** double-click `Launch Postmaster.cmd`
-- **Anywhere:** `python3 server.py`, then open http://127.0.0.1:8776
-
-Requires Python 3 and FFmpeg on your PATH. Nothing leaves your machine.
 
 ## Honest limits
 
