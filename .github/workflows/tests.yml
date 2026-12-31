@@ -8,5 +8,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: python tests.py
-      - run: python -m unittest test_ace_client.py -v
+      - run: python test_ace_client.py
